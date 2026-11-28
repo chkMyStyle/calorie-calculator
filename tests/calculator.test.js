@@ -9,7 +9,7 @@ const {
   calculateCaloriesFromMacros,
 } = require('../calculator.js');
 
-const profile = { sex: 'male', age: 30, height: 180, weight: 90, targetWeight: 80, activity: 'low', goal: 'lose' };
+const profile = { sex: 'male', age: 30, height: 180, weight: 90, targetWeight: 80, goal: 'lose' };
 const adjustment = { currentCalories: 2000, weight: 90, targetWeight: 80, correction: 0 };
 
 test('BMR по формуле Миффлина — Сан Жеора для мужчин и женщин', () => {
@@ -17,13 +17,13 @@ test('BMR по формуле Миффлина — Сан Жеора для му
   assert.equal(calculateBmr({ ...profile, sex: 'female' }), 1714);
 });
 
-for (const [activity, calories] of Object.entries({ low: 2256, moderate: 2726, high: 3196 })) {
-  test(`Коэффициент активности: ${activity}`, () => {
+test('Коэффициент активности всегда 1,20, включая старые данные с другим выбором', () => {
+  for (const activity of [undefined, 'low', 'moderate', 'high']) {
     const result = calculateInitial({ ...profile, activity, goal: 'maintain' });
-    assert.equal(result.maintenance, calories);
-    assert.equal(result.calories, calories);
-  });
-}
+    assert.equal(result.maintenance, 2256);
+    assert.equal(result.calories, 2256);
+  }
+});
 
 test('Поддержание использует текущий вес для расчёта белков', () => {
   const result = calculateInitial({ ...profile, goal: 'maintain', targetWeight: '' });
@@ -47,6 +47,19 @@ for (const [percent, calories] of [[-5, 1900], [-10, 1800], [5, 2100], [10, 2200
   });
 }
 
+test('Произвольный процент принимает знаки, запятую, точку и ноль', () => {
+  for (const [correction, percent, calories] of [
+    ['-7,5', -7.5, 1850], ['−7.5', -7.5, 1850], ['+3', 3, 2060],
+    [' 12.25 ', 12.25, 2245], [15, 15, 2300], ['+0', 0, 2000],
+    ['+125', 125, 4500],
+  ]) {
+    const result = recalculate({ ...adjustment, correction });
+    assert.equal(result.correction, percent);
+    assert.equal(result.calories, calories);
+    assert.equal(result.carbs, Math.round((calories - 144 * 4 - 63 * 9) / 4));
+  }
+});
+
 test('Дробные значения с запятой принимаются, результат округляется до целых', () => {
   const result = recalculate({ currentCalories: '2000,5', weight: '90,8', targetWeight: '80,4', correction: 0 });
   assert.deepEqual(result, { correction: 0, calories: 2001, protein: 145, fat: 64, carbs: 213 });
@@ -62,7 +75,7 @@ test('Некорректные параметры первого расчёта 
   for (const [field, value] of [
     ['sex', ''], ['age', '17'], ['age', '23.5'], ['age', 121], ['height', -1],
     ['height', '1.8'], ['weight', 0], ['weight', '90кг'], ['weight', '1e2'],
-    ['weight', 501], ['weight', Infinity], ['activity', 'toString'], ['goal', 'gain'],
+    ['weight', 501], ['weight', Infinity], ['goal', 'gain'],
     ['targetWeight', ''], ['targetWeight', 90], ['targetWeight', 95],
   ]) {
     assert.throws(() => calculateInitial({ ...profile, [field]: value }), { name: 'CalculationError', field });
@@ -72,10 +85,18 @@ test('Некорректные параметры первого расчёта 
 test('Некорректные параметры перерасчёта отклоняются', () => {
   for (const [field, value] of [
     ['currentCalories', ''], ['currentCalories', 0], ['currentCalories', 15001],
-    ['weight', -90], ['targetWeight', NaN], ['correction', 15], ['correction', ''],
+    ['weight', -90], ['targetWeight', NaN], ['correction', ''], ['correction', ' '],
+    ['correction', -100], ['correction', -101], ['correction', null],
+    ['correction', '5%'], ['correction', '--5'], ['correction', '1e2'], ['correction', Infinity],
   ]) {
     assert.throws(() => recalculate({ ...adjustment, [field]: value }), { name: 'CalculationError', field });
   }
+});
+
+test('Произвольная корректировка сохраняет ограничения бюджета и БЖУ', () => {
+  assert.throws(() => recalculate({ ...adjustment, correction: '-50,1' }), /меньше 1 000/);
+  assert.throws(() => recalculate({ ...adjustment, correction: '-45' }), /не помещаются/);
+  assert.throws(() => recalculate({ ...adjustment, correction: '999999999999999' }), /слишком большая/);
 });
 
 test('БЖУ блокируются, если белки и жиры превышают бюджет до или после округления', () => {

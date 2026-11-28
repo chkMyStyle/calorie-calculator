@@ -1,11 +1,7 @@
 (() => {
   const { CalculationError, calculateInitial, recalculate, prefillAdjustment, calculateCaloriesFromMacros } = CalorieCalculator;
   const format = new Intl.NumberFormat('ru-RU');
-  const activityDescriptions = {
-    low: 'Преимущественно сидячая работа, мало ходьбы и бытовой активности.',
-    moderate: 'Регулярная ходьба, умеренная повседневная активность и/или тренировки.',
-    high: 'Физически активная работа, много движения и/или интенсивные регулярные тренировки.',
-  };
+  const percentFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 15 });
   const startForm = document.getElementById('start-form');
   const adjustForm = document.getElementById('adjust-form');
   const macrosForm = document.getElementById('macros-form');
@@ -150,15 +146,12 @@
     const maintain = startForm.elements.goal.value === 'maintain';
     target.disabled = maintain;
     document.getElementById('target-field').hidden = maintain;
-    const description = activityDescriptions[startForm.elements.activity.value] || 'Учитывайте ходьбу, работу и тренировки.';
-    document.getElementById('activity-hint').textContent =
-      `${description} Коэффициенты приблизительные. Даже при тренировках общая активность может быть невысокой.`;
   }
 
   function updateAdjustment(announce = false) {
     clearError(adjustForm, adjustError);
     const input = Object.fromEntries(new FormData(adjustForm));
-    if ([input.currentCalories, input.weight, input.targetWeight].some((value) => !value.trim())) {
+    if ([input.currentCalories, input.weight, input.targetWeight, input.correction].some((value) => !value.trim())) {
       adjustView.render(null);
       if (announce) announcer.textContent = 'Заполните поля перерасчёта.';
       return;
@@ -166,7 +159,7 @@
     try {
       const result = recalculate(input);
       const summary = result.correction
-        ? `Корректировка ${result.correction < 0 ? '−' : '+'}${Math.abs(result.correction)}%`
+        ? `Корректировка ${result.correction < 0 ? '−' : '+'}${percentFormat.format(Math.abs(result.correction))}%`
         : 'Калорийность без изменений';
       adjustView.render(result, summary, 'Чтобы оценить изменения веса, сравнивайте результаты взвешиваний в одинаковых условиях.');
       if (announce) announcer.textContent = resultText(result);

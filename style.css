@@ -70,7 +70,7 @@ textarea { margin-top: 5px; resize: vertical; }
 .result-title { font-size: 14px; letter-spacing: .055em; text-transform: uppercase; color: #E1E4E8; }
 .result-title:focus-visible { outline-color: var(--accent); }
 .calories { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 9px; margin-top: 8px; }
-.calories strong { font-size: clamp(45px, 8vw, 68px); font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.calories strong { max-width: 100%; overflow-wrap: anywhere; font-size: clamp(45px, 8vw, 68px); font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
 #macros-calories { font-size: clamp(42px, 5.5vw, 68px); }
 .calories span { font-size: 16px; color: #E1E4E8; }
 .result-context { margin-top: 12px; padding-top: 11px; border-top: 1px solid #4C535C; color: #F3F4F6; }
@@ -78,7 +78,7 @@ textarea { margin-top: 5px; resize: vertical; }
 .macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
 .macros > div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 2px; text-align: center; background: #F8F9FA; }
 .macros dt { font-size: 14px; color: var(--muted); }
-.macros dd { margin-top: 3px; white-space: nowrap; }
+.macros dd { margin-top: 3px; overflow-wrap: anywhere; }
 .macros strong { font-size: clamp(21px, 4vw, 29px); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .result-note { margin-block: 12px; }
 .copy-status, .manual-copy { margin-top: 8px; }

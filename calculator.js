@@ -1,6 +1,5 @@
 const CalorieCalculator = (() => {
-  const activityFactors = Object.freeze({ low: 1.20, moderate: 1.45, high: 1.70 });
-  const corrections = Object.freeze([0, -5, -10, 5, 10]);
+  const activityFactor = 1.20;
   const minimumCalories = 1000;
   const energyPerGram = { protein: 4, fat: 9, carbs: 4 };
 
@@ -13,8 +12,8 @@ const CalorieCalculator = (() => {
   }
 
   function readNumber(value, field, min, max, message, integer = false) {
-    const text = String(value ?? '').trim();
-    const number = /^\d+(?:[.,]\d+)?$/.test(text) ? Number(text.replace(',', '.')) : NaN;
+    const text = String(value ?? '').trim().replace(/^−/, '-');
+    const number = /^[+-]?\d+(?:[.,]\d+)?$/.test(text) ? Number(text.replace(',', '.')) : NaN;
     if (!Number.isFinite(number) || number < min || number > max || (integer && !Number.isInteger(number))) {
       throw new CalculationError(message, field);
     }
@@ -67,11 +66,8 @@ const CalorieCalculator = (() => {
   }
 
   function calculateInitial(input) {
-    const { activity, goal } = input;
+    const { goal } = input;
     const profile = readProfile(input);
-    if (!Object.prototype.hasOwnProperty.call(activityFactors, activity)) {
-      throw new CalculationError('Выберите уровень активности.', 'activity');
-    }
     if (goal !== 'lose' && goal !== 'maintain') {
       throw new CalculationError('Выберите цель расчёта.', 'goal');
     }
@@ -87,7 +83,7 @@ const CalorieCalculator = (() => {
       }
     }
     const bmr = bmrFromProfile(profile);
-    const maintenance = bmr * activityFactors[activity];
+    const maintenance = bmr * activityFactor;
     const correction = goal === 'lose' ? -10 : 0;
     const { calories, ...macros } = calculateBudget(maintenance, correction, weight, targetWeight);
     return { bmr, maintenance: Math.round(maintenance), correction, calories, weight, targetWeight, ...macros };
@@ -99,6 +95,9 @@ const CalorieCalculator = (() => {
       throw new CalculationError('Получилось меньше 1 000 ккал в сутки. Такой расчёт требует индивидуальной оценки питания.');
     }
     const calories = Math.round(budget);
+    if (!Number.isSafeInteger(calories)) {
+      throw new CalculationError('Получилась слишком большая калорийность. Уменьшите корректировку.', 'correction');
+    }
     return { calories, ...calculateMacros(calories, weight, targetWeight) };
   }
 
@@ -106,9 +105,10 @@ const CalorieCalculator = (() => {
     const base = readNumber(currentCalories, 'currentCalories', 1, 15000, 'Укажите текущую калорийность от 1 до 15 000 ккал.');
     const currentKg = readWeight(weight, 'weight');
     const targetKg = readWeight(targetWeight, 'targetWeight');
-    const percent = Number(correction);
-    if (String(correction ?? '').trim() === '' || !corrections.includes(percent)) {
-      throw new CalculationError('Выберите одну из доступных корректировок.', 'correction');
+    const message = 'Укажите корректировку числом больше −100%. Например, −7,5 или +3.';
+    const percent = readNumber(correction, 'correction', -100, Number.MAX_VALUE, message);
+    if (percent === -100) {
+      throw new CalculationError(message, 'correction');
     }
     return { correction: percent, ...calculateBudget(base, percent, currentKg, targetKg) };
   }
