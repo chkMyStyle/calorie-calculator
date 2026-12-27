@@ -15,27 +15,42 @@
   <link rel="stylesheet" href="./style.css?v=4">
   <script src="./calculator.js?v=3" defer></script>
   <script src="./app.js?v=3" defer></script>
-  <meta name="app-version" content="2026.12.25.2">
+  <meta name="app-version" content="2026.12.25.3">
   <style>
     #applyUpdate { width:100%; min-height:46px; margin-top:12px; border:0; border-radius:8px; background:var(--accent); font-weight:700; }
   </style>
+  <link rel="stylesheet" href="./tools-menu.css">
+  <script src="./tools-menu.js" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="shell topbar-inner">
+    <div class="shell topbar-inner tools-header-row">
       <div class="brand">
         <img src="./balance.svg" width="42" height="42" alt="">
         <span>БАЛАНС<span class="brand-dot">.</span></span>
       </div>
-      <nav class="creator" aria-label="Социальные сети автора">
-        <span class="creator-name">safonov.fit</span>
-        <a class="social-link" href="https://www.youtube.com/@safonov_fit" target="_blank" rel="noopener noreferrer" aria-label="YouTube (откроется в новой вкладке)">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="1" y="4" width="22" height="16" rx="5" fill="#D51D20"/>
-            <path d="m10 8.5 6 3.5-6 3.5z" fill="#FFF"/>
-          </svg>
-        </a>
-      </nav>
+      <div class="tools-header-actions">
+        <div class="tools-nav" role="navigation" aria-label="Другие инструменты">
+          <details class="tools-menu">
+            <summary>Инструменты</summary>
+            <div class="tools-menu__links">
+              <a href="../workout-builder/"><strong>СИЛА</strong><span>Конструктор тренировок</span></a>
+              <a href="../body-fat-calculator/"><strong>СОСТАВ</strong><span>Калькулятор процента жира</span></a>
+              <a href="../course-tracker/"><strong>КУРС</strong><span>Дневник приёмов</span></a>
+              <a href="../workout-tracker/"><strong>ПОДХОД</strong><span>Дневник тренировок</span></a>
+            </div>
+          </details>
+        </div>
+        <nav class="creator" aria-label="Социальные сети автора">
+          <span class="creator-name">safonov.fit</span>
+          <a class="social-link" href="https://www.youtube.com/@safonov_fit" target="_blank" rel="noopener noreferrer" aria-label="YouTube (откроется в новой вкладке)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="1" y="4" width="22" height="16" rx="5" fill="#D51D20"/>
+              <path d="m10 8.5 6 3.5-6 3.5z" fill="#FFF"/>
+            </svg>
+          </a>
+        </nav>
+      </div>
     </div>
   </header>
 
