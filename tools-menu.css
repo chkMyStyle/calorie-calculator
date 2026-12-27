@@ -1,4 +1,4 @@
-.tools-header-row { flex-wrap: wrap; row-gap: 5px; }
+.tools-mobile-slot { display: none; }
 .tools-header-actions {
   position: relative;
   display: flex;
@@ -63,8 +63,17 @@
   font-size: .8125rem;
 }
 
-@media (max-width: 420px) {
-  .tools-header-row { padding-block: 6px; }
-  .tools-header-actions { gap: 6px; }
-  .tools-menu > summary { padding-inline: 8px; gap: 6px; font-size: .8125rem; }
+@media (max-width: 600px) {
+  .tools-mobile-slot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+  .tools-mobile-slot:empty { display: none; }
+  .tools-mobile-slot .tools-nav { position: relative; }
+  .tools-header-actions .creator {
+    display: flex;
+    gap: 5px;
+  }
+  .tools-header-actions .creator-name { white-space: nowrap; }
 }

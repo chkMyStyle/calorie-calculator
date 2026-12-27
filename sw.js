@@ -1,4 +1,4 @@
-const version = "2026.12.25.3";
+const version = "2026.12.25.4";
 const scope = self.registration.scope;
 const cachePrefix = "calorie-calculator-static-";
 const cacheName = cachePrefix + version;
